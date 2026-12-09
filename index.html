@@ -4,164 +4,195 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ora di uscita</title>
-<meta name="claude:search" content="Calcolatore dell'ora di uscita dal lavoro: inserisci l'orario di ingresso e gli eventuali permessi (PAR) e la pagina calcola quando finisci le 8 ore, con 45 minuti di pausa inclusi. Un pulsante Entro adesso prende l'ora attuale e la fa confermare o correggere di un minuto. Mostra l'orario grande in un cartellino blu, un conto alla rovescia in tempo reale e il dettaglio del calcolo. Simile a una timbratrice o a un calcolatore di orario flessibile.">
+<meta name="claude:search" content="Calcolatore dell'ora di uscita dal lavoro: inserisci l'orario di ingresso e gli eventuali permessi (PAR) e la pagina calcola quando finisci le 8 ore, con 45 minuti di pausa inclusi. Un pulsante Entro adesso prende l'ora attuale e la fa confermare o correggere di un minuto. Grande orario su un pannello nero in stile timbratrice, conto alla rovescia, barra di avanzamento e dettaglio del calcolo.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Uscita">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fafaf9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: pratico, da reparto, zero fronzoli
-   IDEA: il cartellino della timbratrice, col display dell'orologio marcatempo
-   PICTURE: l'ora di uscita enorme su un cartellino blu, col countdown sotto
-   COLOUR and TYPE: bianco, blu cobalto pieno, giallo segnaletica; Barlow Condensed per le cifre
-   LAYOUT: una colonna: cartellino, comandi, dettaglio del calcolo */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#15181c,#eef1f4);--mute:light-dark(#5b6470,#9aa4b0);--line:light-dark(#dfe3e8,#2a3038);--field:light-dark(#f3f5f7,#1a1f26);--blue:light-dark(#1f45d1,#2a52e0);--yel:#ffd23f;--warn:light-dark(#a33a00,#ffb27a);--warnbg:light-dark(#fff1e6,#2d1c10)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Redesign da Figma "A che ora esco? · Redesign": carta chiara, pannello nero da timbratrice,
+   Inter + IBM Plex Mono, solo neri e grigi caldi */
+:root{color-scheme:light;--bg:#fafaf9;--ink:#161716;--mute:#535652;--line:#d8dad6;--edge:#a5aaa2;--field:#f2f3f0;--panel:#171817;--pmute:#c1c5bd;--tick:#737872;--sep:#484c47;--pale:#f3f5f0;--row:#edefea;--mono:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:560px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,16px) 48px}
-h1{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
-.sub{color:var(--mute);margin:0 0 20px}
-.lab{font-weight:600;font-size:15px;display:block;margin-bottom:8px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.4 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:430px;margin:0 auto;padding:32px 20px 28px;display:flex;flex-direction:column;gap:24px}
+p{margin:0}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>A che ora esco?</h1>
-<p class="sub">8 ore di lavoro + 45 minuti di pausa, meno l'eventuale PAR.</p>
+<main class="wrap">
 
 <style>
-.card{background:var(--blue);color:#fff;border-radius:18px;padding:22px 22px 20px;position:relative;overflow:hidden;box-shadow:0 10px 30px -12px rgba(20,40,140,.55)}
-.card::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
-.k{font-size:15px;opacity:.85}
-.big{font:700 clamp(88px,26vw,132px)/.95 "Barlow Condensed",sans-serif;letter-spacing:-1px;margin:4px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pm{font-size:16px;opacity:.9}
-.cd{margin-top:16px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.35);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.cdv{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--yel);font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{height:8px;background:rgba(255,255,255,.18);border-radius:8px;margin-top:12px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--yel);border-radius:8px;transition:width .6s}
-.warn{display:none;margin-top:12px;background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-weight:500}
+.id{display:flex;gap:9px;align-items:center}
+.bars{display:flex;gap:2px;align-items:flex-end}.bars i{display:block;width:3px;background:var(--ink)}
+.eyebrow{font:500 11px/16px var(--mono);letter-spacing:1.5px;color:var(--mute)}
+.hd{display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font:900 clamp(40px,13vw,50px)/1.1 Inter,sans-serif;letter-spacing:-0.062em}
+.formula{font:300 11.5px/17px Inter,sans-serif;letter-spacing:.06px;color:var(--mute);margin-top:-3px}
+</style>
+<header class="hd">
+  <div class="id"><span class="bars" aria-hidden="true"><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span><span class="eyebrow">CALCOLATORE TURNO</span></div>
+  <h1>A che ora esco?</h1>
+  <p class="formula">8 ore di lavoro + 45 minuti di pausa, meno l'eventuale PAR.</p>
+</header>
+
+<style>
+.panel{background:var(--panel);color:#fff;border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.lbl{display:flex;justify-content:space-between;align-items:center}
+.lbl span{font:500 11px/16px var(--mono);letter-spacing:1.6px;color:var(--pmute)}
+.scale{display:flex;gap:4px;align-items:flex-end}.scale i{display:block;width:1px;height:6px;background:var(--tick)}.scale i.l{height:12px}.scale i.on{background:#fff}
+.big{font:500 clamp(64px,21vw,82px)/96px var(--mono);letter-spacing:-0.058em;white-space:nowrap;margin-top:2px}
+.pm{font-size:14px;line-height:20px;color:var(--pmute);margin-top:2px}
+.hr{height:1px;background:var(--sep)}
+.st{display:flex;gap:11px;align-items:center}
+.dot{width:32px;height:32px;border-radius:16px;background:var(--pale);display:grid;place-items:center;flex:none}
+.dot svg{width:16px;height:16px}
+.stt{font:700 17px/22px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.sts{font-size:13px;line-height:18px;color:var(--pmute);margin-top:1px}
+.prog{height:3px;border-radius:2px;background:var(--sep);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--pale);border-radius:2px;transition:width .6s}
+</style>
+<section class="panel" aria-live="polite">
+  <div>
+    <div class="lbl"><span>ORA DI USCITA</span><div class="scale" id="scale" aria-hidden="true"></div></div>
+    <div class="big" id="out">16:15</div>
+    <p class="pm" id="pm">cioè le 4:15 del pomeriggio</p>
+  </div>
+  <div class="hr"></div>
+  <div class="st">
+    <div class="dot" id="dot" aria-hidden="true"></div>
+    <div><p class="stt" id="stt">—</p><p class="sts" id="sts"></p></div>
+  </div>
+  <div class="prog"><i id="bar"></i></div>
+</section>
+
+<style>
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 15px;display:flex;flex-direction:column;gap:14px}
+.grp{display:flex;flex-direction:column;gap:8px}
+.h{font:700 16px/22px Inter,sans-serif}
+.row{display:flex;gap:8px}
+.fld{flex:1;position:relative;height:48px;background:var(--field);border:1px solid var(--edge);border-radius:9px;display:flex;align-items:center}
+.fld input{appearance:none;-webkit-appearance:none;border:0;background:transparent;width:100%;height:100%;padding:0 12px;font:500 21px/26px var(--mono);color:var(--ink);border-radius:9px;min-height:46px}
+.fld input::-webkit-date-and-time-value{text-align:left}
+.fld input[type=number]{-moz-appearance:textfield;padding-right:44px}
+.fld input::-webkit-inner-spin-button,.fld input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.fld .u{position:absolute;right:12px;font-size:13px;line-height:18px;color:var(--mute);pointer-events:none}
+.btn{height:48px;padding:0 16px;border-radius:9px;border:0;background:var(--ink);color:#fff;font:600 14px/20px Inter,sans-serif;white-space:nowrap;flex:none}
+.note{font-size:13px;line-height:18px;color:var(--mute)}
+.sep{height:1px;background:var(--line)}
+.chips{display:flex;gap:6px}
+.chips button{flex:1;height:44px;border-radius:8px;border:1px solid var(--edge);background:#fff;color:var(--ink);font:600 13px/18px Inter,sans-serif;white-space:nowrap;padding:0 4px}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.conf{display:none;background:var(--field);border:1px solid var(--edge);border-radius:12px;padding:12px}
+.conf.on{display:block}
+.conf p{font-size:14px;line-height:20px}
+.conf b{font:500 21px/26px var(--mono)}
+.cb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.cb button{height:44px;padding:0 4px;white-space:nowrap;border-radius:8px;border:1px solid var(--edge);background:#fff;color:var(--ink);font:600 13px/18px Inter,sans-serif}
+.cb .ok{background:var(--ink);border-color:var(--ink);color:#fff}
+.warn{display:none;background:var(--row);border-left:3px solid var(--ink);border-radius:8px;padding:10px 12px;font-size:13px;line-height:18px}
 .warn.on{display:block}
 </style>
-<section class="card" aria-live="polite">
-  <div class="k">Ora di uscita</div>
-  <div class="big" id="out">16:15</div>
-  <div class="pm" id="pm">cioè le 4:15 del pomeriggio</div>
-  <div class="cd"><span class="cdv" id="cd">—</span><span id="cdl">alla fine del turno</span></div>
-  <div class="bar"><i id="bar"></i></div>
-</section>
-<div class="warn" id="warn"></div>
-
-<style>
-.ctl{margin-top:24px;display:grid;gap:22px}
-input{font:600 22px/1.2 Barlow,sans-serif;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px;width:100%}
-input:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px;border-color:var(--blue)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.unit{position:relative}.unit span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chips button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.hint{color:var(--mute);font-size:14px;margin-top:6px}
-.inrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
-.now{font:700 16px Barlow,sans-serif;min-height:52px;padding:0 16px;border-radius:12px;border:0;background:var(--yel);color:#15181c;cursor:pointer;white-space:nowrap}
-.conf{display:none;margin-top:10px;border:2px solid var(--blue);border-radius:14px;padding:14px}
-.conf.on{display:block}
-.conf b{font:700 26px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.cbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.cbtn button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.cbtn .ok{background:var(--blue);border-color:var(--blue);color:#fff}
-</style>
-<section class="ctl">
-  <div>
-    <label class="lab" for="in">Ora di ingresso</label>
-    <div class="inrow"><input type="time" id="in" value="07:30" step="60"><button type="button" class="now" id="now">Entro adesso</button></div>
+<section class="card">
+  <div class="grp">
+    <label class="h" for="in">Ora di ingresso</label>
+    <div class="row">
+      <div class="fld"><input type="time" id="in" value="07:30" step="60"></div>
+      <button type="button" class="btn" id="now">Entro adesso</button>
+    </div>
     <div class="conf" id="conf" role="dialog" aria-labelledby="cq">
-      <div id="cq">Confermi l'ingresso alle <b id="ct">7:30</b>?</div>
-      <div class="cbtn">
+      <p id="cq">Confermi l'ingresso alle <b id="ct">7:30</b>?</p>
+      <div class="cb">
         <button type="button" data-d="-1">−1 min</button><button type="button" data-d="1">+1 min</button>
         <button type="button" class="ok" id="cok">Conferma</button><button type="button" id="cno">Annulla</button>
       </div>
     </div>
-    <div class="hint">Flessibilità 7:30–9:00. Se entri prima delle 7:30 il conteggio parte dalle 7:30.</div>
+    <p class="note">Flessibilità 7:30–9:00. Se entri prima delle 7:30 il conteggio parte dalle 7:30.</p>
+    <p class="warn" id="warn">Sei entrato dopo le 9:00: sei fuori dalla flessibilità. Il calcolo è fatto comunque dall'ora reale.</p>
   </div>
-  <div>
-    <span class="lab" id="parlab">PAR (permesso)</span>
+  <div class="sep"></div>
+  <div class="grp">
+    <span class="h" id="parlab">PAR (permesso)</span>
     <div class="row" role="group" aria-labelledby="parlab">
-      <div class="unit"><input type="number" id="ph" min="0" max="8" inputmode="numeric" value="0" aria-label="Ore di PAR"><span>ore</span></div>
-      <div class="unit"><input type="number" id="pmn" min="0" max="59" step="5" inputmode="numeric" value="0" aria-label="Minuti di PAR"><span>min</span></div>
+      <div class="fld"><input type="number" id="ph" min="0" max="8" inputmode="numeric" value="0" aria-label="Ore di PAR"><span class="u">ore</span></div>
+      <div class="fld"><input type="number" id="pmn" min="0" max="59" step="5" inputmode="numeric" value="0" aria-label="Minuti di PAR"><span class="u">min</span></div>
     </div>
     <div class="chips" id="chips"></div>
   </div>
 </section>
 
 <style>
-.det{margin-top:28px;border-top:2px solid var(--ink);padding-top:12px}
-.det h2{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px}
-.det dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0}
-.det dt,.det dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
-.det dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.det .tot{font-weight:700;border-bottom:0}
-.reset{margin-top:18px;font:600 15px Barlow,sans-serif;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;cursor:pointer;padding:0}
+.det h2{margin:0 0 10px;font:700 23px/29px Inter,sans-serif;letter-spacing:-0.6px}
+.ln{display:flex;justify-content:space-between;align-items:center;height:38px;padding:0 10px;font-size:14px;line-height:20px;border-bottom:1px solid var(--line)}
+.ln span:first-child{color:var(--mute)}
+.ln span:last-child{font-family:var(--mono);font-weight:500;white-space:nowrap}
+.ln.tot{height:46px;border:0;background:var(--row);border-radius:8px}
+.ln.tot span:first-child{color:var(--ink);font-weight:700}
+.ln.tot span:last-child{font-size:17px;line-height:22px}
+.ln.pre{border-bottom:0}
+.reset{height:44px;border:0;background:none;padding:0;text-align:left;font:500 13px/20px Inter,sans-serif;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 </style>
 <section class="det">
   <h2>Come l'ho calcolato</h2>
-  <dl id="dl"></dl>
-  <button class="reset" id="reset" type="button">Azzera (ingresso 7:30, niente PAR)</button>
+  <div id="dl"></div>
 </section>
-</div>
+<button class="reset" id="reset" type="button">Azzera (ingresso 7:30, niente PAR)</button>
+</main>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const START=7*60+30, END_FLEX=9*60, WORK=8*60, PAUSE=45, KEY='uscita.v1';
+const START=7*60+30, END_FLEX=9*60, WORK=8*60, PAUSE=45, KEY='uscita.v1', TICKS=14;
 const presets=[[0,'Niente'],[30,'30 min'],[60,'1 h'],[120,'2 h'],[240,'4 h']];
+const CHECK='<svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-6.5" stroke="#161716" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CLOCK='<svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#161716" stroke-width="1.6"/><path d="M8 4.8V8l2.2 1.4" stroke="#161716" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const pad=n=>String(n).padStart(2,'0');
 const hm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+pad(m%60)};
+const hm2=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
 const dur=m=>{const h=Math.floor(m/60),r=m%60;return h&&r?h+' h '+r+' min':h?h+' h':r+' min'};
 const toMin=v=>{const [h,m]=(v||'').split(':').map(Number);return isNaN(h)?null:h*60+(m||0)};
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('in').value=s.entry||'07:30';$('ph').value=s.ph||0;$('pmn').value=s.pm||0}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({entry:$('in').value,ph:+$('ph').value||0,pm:+$('pmn').value||0}))}catch(e){}}
-
-function par(){let p=(Math.max(0,+$('ph').value||0))*60+Math.max(0,+$('pmn').value||0);return Math.min(p,WORK)}
-
-function chips(){const p=par();$('chips').innerHTML=presets.map(([m,t])=>`<button type="button" data-m="${m}" class="${m===p?'on':''}">${t}</button>`).join('')}
+function par(){const p=Math.max(0,+$('ph').value||0)*60+Math.max(0,+$('pmn').value||0);return Math.min(p,WORK)}
+function chips(){const p=par();$('chips').innerHTML=presets.map(([m,t])=>`<button type="button" data-m="${m}" class="${m===p?'on':''}" aria-pressed="${m===p}">${t}</button>`).join('')}
+function scale(f){let h='';for(let i=0;i<TICKS;i++){const on=Math.round(f*(TICKS-1))===i;h+=`<i class="${i%4===0?'l':''}${on?' on':''}"></i>`}$('scale').innerHTML=h}
 
 let exitMin=null,startMin=null;
 function calc(){
   const e=toMin($('in').value);
-  if(e===null){$('out').textContent='--:--';$('pm').textContent='Inserisci l\'ora di ingresso';exitMin=null;tick();return}
+  if(e===null){$('out').textContent='--:--';$('pm').textContent="Inserisci l'ora di ingresso";exitMin=null;tick();return}
   const p=par(), s=Math.max(e,START), x=s+WORK+PAUSE-p;
   startMin=s;exitMin=x;
-  $('out').textContent=hm(x);
+  $('out').textContent=hm2(x);
   const h=Math.floor(x/60)%24, h12=h%12||12;
-  const part=h<12?'del mattino':h<18?'del pomeriggio':'di sera';
-  $('pm').textContent='cioè le '+h12+':'+pad(x%60)+' '+part;
-  const w=$('warn');
-  if(e>END_FLEX){w.textContent='Sei entrato dopo le 9:00: sei fuori dalla flessibilità. Il calcolo è comunque fatto dall\'ora reale.';w.classList.add('on')}
-  else w.classList.remove('on');
+  $('pm').textContent='cioè le '+h12+':'+pad(x%60)+' '+(h<12?'del mattino':h<18?'del pomeriggio':'di sera');
+  $('warn').classList.toggle('on',e>END_FLEX);
   const rows=[['Ingresso timbrato',hm(e)]];
   if(e<START)rows.push(['Conteggio dalle','7:30']);
   rows.push(['+ Lavoro','8:00'],['+ Pausa','0:45']);
   if(p)rows.push(['− PAR',hm(p)]);
-  rows.push(['Uscita',hm(x)]);
-  $('dl').innerHTML=rows.map((r,i)=>`<dt class="${i===rows.length-1?'tot':''}">${r[0]}</dt><dd class="${i===rows.length-1?'tot':''}">${r[1]}</dd>`).join('');
+  $('dl').innerHTML=rows.map((r,i)=>`<div class="ln${i===rows.length-1?' pre':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')+`<div class="ln tot"><span>Uscita</span><span>${hm(x)}</span></div>`;
   chips();save();tick();
 }
 
 function tick(){
-  if(exitMin===null){$('cd').textContent='—';$('cdl').textContent='';$('bar').style.width='0';return}
+  if(exitMin===null){$('stt').textContent='—';$('sts').textContent='';$('dot').innerHTML=CLOCK;$('bar').style.width='0';scale(0);return}
   const n=new Date(), now=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
   const left=exitMin-now, tot=exitMin-startMin;
-  if(now<startMin){$('cd').textContent=dur(Math.round(tot));$('cdl').textContent='di presenza in azienda';$('bar').style.width='0';return}
-  if(left<=0){$('cd').textContent='Puoi uscire';$('cdl').textContent='turno finito alle '+hm(exitMin);$('bar').style.width='100%';return}
+  if(now<startMin){$('dot').innerHTML=CLOCK;$('stt').textContent=dur(Math.round(tot))+' di turno';$('sts').textContent='esci alle '+hm(exitMin);$('bar').style.width='0';scale(0);return}
+  if(left<=0){$('dot').innerHTML=CHECK;$('stt').textContent='Puoi uscire';$('sts').textContent='turno finito alle '+hm(exitMin);$('bar').style.width='100%';scale(1);return}
   const secs=Math.ceil(left*60),hh=Math.floor(secs/3600),mm=Math.floor(secs%3600/60),ss=secs%60;
-  $('cd').textContent=(hh?hh+':'+pad(mm):mm)+':'+pad(ss);
-  $('cdl').textContent=hh?'ore alla fine del turno':'minuti alla fine del turno';
-  $('bar').style.width=Math.min(100,Math.max(0,(1-left/tot)*100)).toFixed(1)+'%';
+  const f=Math.min(1,Math.max(0,1-left/tot));
+  $('dot').innerHTML=CLOCK;
+  $('stt').textContent='Mancano '+(hh?hh+':'+pad(mm):mm)+':'+pad(ss);
+  $('sts').textContent=(hh?'ore':'minuti')+' alla fine del turno';
+  $('bar').style.width=(f*100).toFixed(1)+'%';scale(f);
 }
 
 $('chips').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const m=+b.dataset.m;$('ph').value=Math.floor(m/60);$('pmn').value=m%60;calc()});
@@ -170,7 +201,7 @@ let pend=null;
 const showPend=()=>{$('ct').textContent=hm(pend)};
 $('now').addEventListener('click',()=>{const n=new Date();pend=n.getHours()*60+n.getMinutes();showPend();$('conf').classList.add('on');$('cok').focus()});
 $('conf').addEventListener('click',ev=>{const b=ev.target.closest('button[data-d]');if(!b)return;pend=(pend+ +b.dataset.d+1440)%1440;showPend()});
-$('cok').addEventListener('click',()=>{$('in').value=pad(Math.floor(pend/60))+':'+pad(pend%60);$('conf').classList.remove('on');calc()});
+$('cok').addEventListener('click',()=>{$('in').value=hm2(pend);$('conf').classList.remove('on');calc()});
 $('cno').addEventListener('click',()=>{$('conf').classList.remove('on');pend=null});
 $('reset').addEventListener('click',()=>{$('in').value='07:30';$('ph').value=0;$('pmn').value=0;calc()});
 
